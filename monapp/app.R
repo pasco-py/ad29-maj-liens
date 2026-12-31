@@ -1,10 +1,15 @@
-# Mise à jour des liens des Archives du Finistère dans un GEDCOM
-# Lancer : shiny::runApp()  (placer ref_ark.rds à côté de app.R)
+# Application permettant la mise à jour d'un fichier GEDCOM 
+# contenant des liens des Archives départementales du Finistère
+
+# Version 1.0 - 2026.12.31 - P.Y. Pasco
+
+
+# Packages additionnels ----
 library(shiny)
 library(bslib)
 
 options(shiny.maxRequestSize = 50 * 1024^2)
-RDS_LOCAL <- "ref_ark.rds"   # créé avec preparer_ref.R
+RDS_LOCAL <- "ref_ark.rds" # fichier contenant les correspondances avec les nouveaux liens ARK
 
 # Contourne un bug de Chrome qui bloque les téléchargements avec Shinylive
 downloadButton <- function(...) {
@@ -138,9 +143,9 @@ ui <- page_fluid(
   theme = bs_theme(version = 5, bg = "#F5F7FA", fg = "#1B2A41", primary = "#1F4E79",
                    success = "#2E6B4F", warning = "#A8481F"),
   div(style = "max-width: 1200px ; margin: 2rem auto;",
-    h2("Outil permettant de mettre à jour les liens des AD29"),
-    p("Remplacez les anciens liens de votre généalogie par les liens ARK."),
-    fileInput("ged", "Votre fichier GEDCOM", accept = ".ged", buttonLabel = "Parcourir", placeholder = "Aucun fichier"),
+    h2("Outil permettant de mettre à jour un fichier GEDCOM"),
+    p("Remplacez les anciens liens des AD29 par de nouveaux liens ARK."),
+    fileInput("ged", "Votre fichier GEDCOM :", accept = ".ged", buttonLabel = "Parcourir", placeholder = "Aucun fichier"),
     if (!file.exists(RDS_LOCAL))
       fileInput("csv", "Fichier des identifiants ARK (CSV)", accept = ".csv", buttonLabel = "Parcourir", placeholder = "Aucun fichier"),
     uiOutput("diagnostic"),
@@ -195,7 +200,7 @@ server <- function(input, output, session) {
       h4(sprintf("%d lien(s) remplacé(s), %d non modifié(s)", sum(ok), sum(!ok))),
       if (any(!ok)) div(style = "overflow-x: auto;", tableOutput("restants")),
       downloadButton("dl_ged", "Télécharger le GEDCOM modifié", class = "btn-success me-2"),
-      downloadButton("dl_csv", "Télécharger la correspondance (CSV)")
+      downloadButton("dl_csv", "Télécharger la correspondance (.csv)")
     )
   })
 
